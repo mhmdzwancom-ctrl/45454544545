@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Moon and Sun Calculator</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --text: #ffffff;
+      --btn-bg: #1e1e1e;
+      --btn-text: #ffffff;
+      --op-bg: #2d2d2d;
+      --op-text: #ff9f0a;
+      --eq-bg: #ff9f0a;
+      --eq-text: #ffffff;
+      --muted: #8e8e93;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: stretch; justify-content: stretch;
+      background: #000; font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: var(--text); padding: 0;
+      position: relative; overflow: hidden;
+    }
+    body::before {
+      display: none;
+    }
+    .calculator {
+      width: 100%; max-width: 100%; height: 100vh; background: url('bg_image/bg.jpg') no-repeat center center; background-size: cover; border-radius: 0; padding: 20px;
+      display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden;
+      z-index: 1;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center center;
+    }
+    .calculator::before {
+      content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
+      background: rgba(0, 0, 0, 0.35); z-index: 0;
+    }
+    .calculator > * {
+      position: relative; z-index: 1;
+    }
+    .calculator.scientific {
+      transform: rotate(90deg) scale(1.15);
+    }
+
+    .display-wrap {
+      padding: 16px 12px; text-align: right; display: flex; flex-direction: column; justify-content: flex-end; min-height: 120px;
+    }
+    .expression { font-size: 42px; font-weight: 300; color: #ffcc00; min-height: 48px; word-break: break-all; text-shadow: 0 2px 5px rgba(0,0,0,0.9); }
+    .display { font-size: 26px; font-weight: 600; color: #ffcc00; word-break: break-all; margin-top: 4px; min-height: 32px; text-shadow: 0 2px 4px rgba(0,0,0,0.9); }
+    
+    .top-actions {
+      display: flex; justify-content: space-between; align-items: center; padding: 6px 4px 16px 4px; color: var(--muted); font-size: 20px;
+    }
+    .top-actions span { cursor: pointer; padding: 4px 8px; border-radius: 8px; transition: background 0.2s; color: #fff; }
+    .top-actions span#backspace { color: #000000 !important; }
+    .top-actions span:active { background: rgba(255,255,255,0.1); }
+    .top-actions span.active-mode { color: #ff9f0a; }
+
+    .keys-container {
+      display: flex; gap: 12px; width: 100%;
+    }
+    .sci-keys {
+      display: none; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1.5;
+    }
+    .calculator.scientific .sci-keys {
+      display: grid;
+    }
+    .std-keys {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 2;
+    }
+
+    button {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1.3; border: none; border-radius: 24px; font-size: 22px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      background-size: cover; background-position: center;
+      transition: transform 0.08s ease, filter 0.08s ease, background-color 0.08s ease;
+    }
+    button:active { 
+      transform: scale(0.90) !important; 
+      filter: brightness(1.5) contrast(1.2);
+      background-color: rgba(255, 255, 255, 0.3) !important;
+    }
+    .std-keys button:nth-child(6) { 
+      transform: none !important; 
+      background-size: cover !important; 
+      background-position: center !important; 
+    }
+    .std-keys button:nth-child(8) { 
+      transform: none !important; 
+      background-size: cover !important; 
+      background-position: center !important; 
+    }
+    .std-keys button:nth-child(1) { background-image: url('images/img1.jpg'); }
+    .std-keys button:nth-child(2) { background-image: url('images/img2.jpg'); }
+    .std-keys button:nth-child(3) { background-image: url('images/img3.jpg'); }
+    .std-keys button:nth-child(4) { background-image: url('images/img4.jpg'); }
+    .std-keys button:nth-child(5) { background-image: url('images/img5.jpg'); }
+    .std-keys button:nth-child(6) { background-image: url('images/img6.jpg'); }
+    .std-keys button:nth-child(7) { background-image: url('images/img7.jpg'); }
+    .std-keys button:nth-child(8) { background-image: url('images/img8.jpg'); }
+    .std-keys button:nth-child(9) { background-image: url('images/img9.jpg'); }
+    .std-keys button:nth-child(10) { background-image: url('images/img10.jpg'); }
+    .std-keys button:nth-child(11) { background-image: url('images/img11.jpg'); }
+    .std-keys button:nth-child(12) { background-image: url('images/img12.jpg'); }
+    .std-keys button:nth-child(13) { background-image: url('images/img13.jpg'); }
+    .std-keys button:nth-child(14) { background-image: url('images/img14.jpg'); }
+    .std-keys button:nth-child(15) { background-image: url('images/img15.jpg'); }
+    .std-keys button:nth-child(16) { background-image: url('images/img16.jpg'); }
+    .std-keys button:nth-child(17) { background-image: url('images/img17.jpg'); }
+    .std-keys button:nth-child(18) { background-image: url('images/img18.jpg'); }
+    .std-keys button:nth-child(19) { background-image: url('images/img19.jpg'); }
+    .std-keys button:nth-child(20) { background-image: url('images/img20.jpg'); }
+
+    .sci-keys button:nth-child(1) { background-image: url('sci_images/sci_1.jpg'); }
+    .sci-keys button:nth-child(2) { background-image: url('sci_images/sci_2.jpg'); }
+    .sci-keys button:nth-child(3) { background-image: url('sci_images/sci_3.jpg'); }
+    .sci-keys button:nth-child(4) { background-image: url('sci_images/sci_4.jpg'); }
+    .sci-keys button:nth-child(5) { background-image: url('sci_images/sci_5.jpg'); }
+    .sci-keys button:nth-child(6) { background-image: url('sci_images/sci_6.jpg'); }
+    .sci-keys button:nth-child(7) { background-image: url('sci_images/sci_7.jpg'); }
+    .sci-keys button:nth-child(8) { background-image: url('sci_images/sci_8.jpg'); }
+    .sci-keys button:nth-child(9) { background-image: url('sci_images/sci_9.jpg'); }
+    .sci-keys button:nth-child(10) { background-image: url('sci_images/sci_10.jpg'); }
+    .sci-keys button:nth-child(11) { background-image: url('sci_images/sci_11.jpg'); }
+    .sci-keys button:nth-child(12) { background-image: url('sci_images/sci_12.jpg'); }
+
+    button { 
+      color: #ffe600 !important; 
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.9); 
+    }
+    button.op { color: #ffe600 !important; text-shadow: 0 2px 6px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.9); }
+    button.eq { color: #ffffff !important; background-color: #137333 !important; text-shadow: 0 2px 6px rgba(0,0,0,1); }
+    button.sci-btn { background-size: cover; background-position: center; border-radius: 18px; color: #ffe600 !important; }
+
+    /* History Modal */
+    #history-modal {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #18181a;
+      display: flex; flex-direction: column; padding: 24px; transform: translateY(-100%);
+      transition: transform 0.3s ease-in-out; z-index: 10;
+    }
+    #history-modal.active { transform: translateY(0); }
+    .history-header {
+      display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: 600; margin-bottom: 20px; color: #fff;
+    }
+    .history-header button {
+      background: transparent; color: #ff9f0a; font-size: 16px; border-radius: 8px; width: auto; aspect-ratio: auto; padding: 6px 12px;
+    }
+    .history-list {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; text-align: right;
+    }
+    .history-item {
+      padding: 10px; background: #222225; border-radius: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .history-expr { font-size: 16px; color: var(--muted); }
+    .history-res { font-size: 22px; color: #fff; font-weight: 500; }
+    .history-empty { text-align: center; color: var(--muted); margin-top: 50px; font-size: 18px; }
+
+    /* Love Custom Modal */
+    #love-modal {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75);
+      display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease; z-index: 20; backdrop-filter: blur(5px);
+    }
+    #love-modal.active { opacity: 1; pointer-events: auto; }
+    .love-box {
+      background: #1e1e24; border: 2px solid #ff3b30; border-radius: 24px; padding: 30px; text-align: center;
+      width: 80%; max-width: 320px; box-shadow: 0 10px 30px rgba(255, 59, 48, 0.4);
+      transform: scale(0.8); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #love-modal.active .love-box { transform: scale(1); }
+    .love-text { font-size: 24px; font-weight: 700; color: #ffcc00; margin-bottom: 24px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .love-close-btn {
+      background: #ff3b30 !important; color: #fff !important; border: none; border-radius: 14px;
+      padding: 12px 24px; font-size: 18px; font-weight: 600; cursor: pointer; aspect-ratio: auto !important; width: 100% !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator" id="calc-box">
+    <!-- History Modal -->
+    <div id="history-modal">
+      <div class="history-header">
+        <span>Calculation History</span>
+        <button id="close-history">Close</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="history-empty">No history yet</div>
+      </div>
+    </div>
+
+    <!-- Love Modal -->
+    <div id="love-modal">
+      <div class="love-box">
+        <div class="love-text">بحبك يا شمسي 🌚🌞</div>
+        <button class="love-close-btn" id="close-love">حبيبي ❤️</button>
+      </div>
+    </div>
+
+    <div class="display-wrap">
+      <div class="expression" id="expression">0</div>
+      <div class="display" id="display"></div>
+    </div>
+
+    <div class="top-actions">
+      <span id="history-btn" title="History">🕒</span>
+      <span id="sci-toggle" title="Scientific Mode">📐</span>
+      <span id="love-btn" title="Love" style="cursor: pointer;">❤️</span>
+      <span id="backspace" style="font-size: 20px;" title="Backspace">⌫</span>
+    </div>
+
+    <div class="keys-container">
+      <!-- Scientific Keys -->
+      <div class="sci-keys">
+        <button class="sci-btn" data-action="deg">Deg</button>
+        <button class="sci-btn" data-action="sin">sin</button>
+        <button class="sci-btn" data-action="cos">cos</button>
+        <button class="sci-btn" data-action="tan">tan</button>
+        <button class="sci-btn" data-action="ln">ln</button>
+        <button class="sci-btn" data-action="log">log</button>
+        <button class="sci-btn" data-action="sqrt">√</button>
+        <button class="sci-btn" data-action="pow">xʸ</button>
+        <button class="sci-btn" data-action="pi">π</button>
+        <button class="sci-btn" data-action="e">e</button>
+        <button class="sci-btn" data-action="square">x²</button>
+        <button class="sci-btn" data-action="inv">1/x</button>
+      </div>
+
+      <!-- Standard Keys -->
+      <div class="std-keys">
+        <button class="op" data-action="clear">C</button>
+        <button class="op" data-action="bracket">( )</button>
+        <button class="op" data-action="percent">%</button>
+        <button class="op" data-value="÷">÷</button>
+
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
+        <button data-value="9">9</button>
+        <button class="op" data-value="×">×</button>
+
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+        <button data-value="6">6</button>
+        <button class="op" data-value="-">-</button>
+
+        <button data-value="1">1</button>
+        <button data-value="2">2</button>
+        <button data-value="3">3</button>
+        <button class="op" data-value="+">+</button>
+
+        <button class="op" data-action="sign">+/-</button>
+        <button data-value="0">0</button>
+        <button data-value=".">.</button>
+        <button class="eq" data-action="equals">=</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const displayEl = document.getElementById('display');
+    const exprEl = document.getElementById('expression');
+    const historyModal = document.getElementById('history-modal');
+    const historyList = document.getElementById('history-list');
+    const historyBtn = document.getElementById('history-btn');
+    const closeHistoryBtn = document.getElementById('close-history');
+    const sciToggle = document.getElementById('sci-toggle');
+    const calcBox = document.getElementById('calc-box');
+
+    let expression = '0';
+    let liveResult = '';
+    let isSciMode = false;
+    let isDeg = true;
+    let history = [];
+
+    function update() {
+      exprEl.textContent = expression;
+      displayEl.textContent = liveResult;
+    }
+
+    function calculateLive() {
+      try {
+        // Clean expression for evaluation
+        let evalStr = expression
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/');
+        
+        // Don't calculate if ends with operator
+        if (/[\+\-\*\/\.]$/.test(evalStr)) {
+          return;
+        }
+
+        let res = Function('"use strict"; return (' + evalStr + ')')();
+        if (isFinite(res)) {
+          liveResult = String(Math.round(res * 1e12) / 1e12);
+        } else {
+          liveResult = '';
+        }
+      } catch (e) {
+        liveResult = '';
+      }
+    }
+
+    function inputDigit(d) {
+      if (expression === '0' && d !== '.') {
+        expression = d;
+      } else {
+        expression += d;
+      }
+      calculateLive();
+      update();
+    }
+
+    function setOperator(op) {
+      // If last char is operator, replace it
+      let lastChar = expression.slice(-1);
+      if (['+', '-', '×', '÷'].includes(lastChar)) {
+        expression = expression.slice(0, -1) + op;
+      } else {
+        expression += op;
+      }
+      liveResult = '';
+      update();
+    }
+
+    function compute() {
+      try {
+        let evalStr = expression
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/');
+        
+        let res = Function('"use strict"; return (' + evalStr + ')')();
+        if (!isFinite(res)) {
+          liveResult = 'Error';
+          return;
+        }
+
+        let finalRes = String(Math.round(res * 1e12) / 1e12);
+        
+        // Add to history
+        history.unshift({ expr: expression, res: finalRes });
+        if (history.length > 10) history.pop();
+        renderHistory();
+
+        expression = finalRes;
+        liveResult = '';
+        update();
+      } catch (e) {
+        liveResult = 'Error';
+        update();
+      }
+    }
+
+    function renderHistory() {
+      if (history.length === 0) {
+        historyList.innerHTML = '<div class="history-empty">No history yet</div>';
+        return;
+      }
+      historyList.innerHTML = history.map(item => `
+        <div class="history-item">
+          <div class="history-expr">${item.expr} =</div>
+          <div class="history-res">${item.res}</div>
+        </div>
+      `).join('');
+    }
+
+    function clearAll() {
+      expression = '0';
+      liveResult = '';
+      update();
+    }
+
+    sciToggle.addEventListener('click', () => {
+      isSciMode = !isSciMode;
+      calcBox.classList.toggle('scientific', isSciMode);
+      sciToggle.classList.toggle('active-mode', isSciMode);
+    });
+
+    historyBtn.addEventListener('click', () => {
+      historyModal.classList.add('active');
+    });
+
+    document.getElementById('love-btn').addEventListener('click', () => {
+      document.getElementById('love-modal').classList.add('active');
+    });
+
+    document.getElementById('close-love').addEventListener('click', () => {
+      document.getElementById('love-modal').classList.remove('active');
+    });
+
+    closeHistoryBtn.addEventListener('click', () => {
+      historyModal.classList.remove('active');
+    });
+
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (window.AndroidHaptic && typeof window.AndroidHaptic.performVibrate === 'function') {
+          window.AndroidHaptic.performVibrate();
+        }
+        const val = btn.dataset.value;
+        const act = btn.dataset.action;
+        if (val) {
+          if (['+', '-', '×', '÷'].includes(val)) {
+            setOperator(val);
+          } else {
+            inputDigit(val);
+          }
+        } else if (act === 'clear') {
+          clearAll();
+        } else if (act === 'equals') {
+          compute();
+        } else if (act === 'percent') {
+          try {
+            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let res = Function('"use strict"; return (' + evalStr + ')')() / 100;
+            expression = String(Math.round(res * 1e12) / 1e12);
+            liveResult = '';
+            update();
+          } catch(e) {}
+        } else if (act === 'sign') {
+          if (expression !== '0') {
+            expression = expression.startsWith('-') ? expression.slice(1) : '-' + expression;
+            calculateLive();
+            update();
+          }
+        } else if (act === 'bracket') {
+          if (expression === '0') expression = '(';
+          else expression += '(';
+          update();
+        } else if (act === 'pi') {
+          if (expression === '0') expression = String(Math.PI);
+          else expression += String(Math.PI);
+          calculateLive();
+          update();
+        } else if (act === 'e') {
+          if (expression === '0') expression = String(Math.E);
+          else expression += String(Math.E);
+          calculateLive();
+          update();
+        } else if (act === 'sqrt') {
+          try {
+            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let v = Function('"use strict"; return (' + evalStr + ')')();
+            let res = Math.sqrt(v);
+            expression = String(Math.round(res * 1e12) / 1e12);
+            liveResult = '';
+            update();
+          } catch(e) {}
+        } else if (act === 'square') {
+          try {
+            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let v = Function('"use strict"; return (' + evalStr + ')')();
+            let res = v * v;
+            expression = String(Math.round(res * 1e12) / 1e12);
+            liveResult = '';
+            update();
+          } catch(e) {}
+        } else if (act === 'inv') {
+          try {
+            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let v = Function('"use strict"; return (' + evalStr + ')')();
+            let res = 1 / v;
+            expression = String(Math.round(res * 1e12) / 1e12);
+            liveResult = '';
+            update();
+          } catch(e) {}
+        } else if (act === 'sin') {
+          try {
+            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let v = Function('"use strict"; return (' + evalStr + ')')();
+            if (isDeg) v = v * Math.PI / 180;
+            let res = Math.sin(v);
+            expression = String(Math.round(res * 1e12) / 1e12);
+            liveResult = '';
+            update();
+          } catch(e) {}
+        } else if (act === 'cos') {
+          try {
+            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let v = Function('"use strict"; return (' + evalStr + ')')();
+            if (isDeg) v = v * Math.PI / 180;
+            let res = Math.cos(v);
+            expression = String(Math.round(res * 1e12) / 1e12);
+            liveResult = '';
+            update();
+          } catch(e) {}
+        } else if (act === 'tan') {
+          try {
+            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let v = Function('"use strict"; return (' + evalStr + ')')();
+            if (isDeg) v = v * Math.PI / 180;
+            let res = Math.tan(v);
+            expression = String(Math.round(res * 1e12) / 1e12);
+            liveResult = '';
+            update();
+          } catch(e) {}
+        } else if (cat = act === 'ln') {
+          try {
+            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let v = Function('"use strict"; return (' + evalStr + ')')();
+            let res = Math.log(v);
+            expression = String(Math.round(res * 1e12) / 1e12);
+            liveResult = '';
+            update();
+          } catch(e) {}
+        } else if (act === 'log') {
+          try {
+            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let v = Function('"use strict`" return (' + evalStr + ')')();
+            let res = Math.log10(v);
+            expression = String(Math.round(res * 1e12) / 1e12);
+            liveResult = '';
+            update();
+          } catch(e) {}
+        } else if (act === 'deg') {
+          isDeg = !isDeg;
+          btn.textContent = isDeg ? 'Deg' : 'Rad';
+        }
+      });
+    });
+
+    document.getElementById('backspace').addEventListener('click', () => {
+      if (expression.length > 1) {
+        expression = expression.slice(0, -1);
+      } else {
+        expression = '0';
+      }
+      calculateLive();
+      update();
+    });
+  </script>
+</body>
+</html>
