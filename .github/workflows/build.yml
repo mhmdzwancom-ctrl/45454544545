@@ -20,25 +20,15 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Find and build with Gradle
+    - name: Generate Gradle Wrapper
       run: |
-        if [ -f "./gradlew" ]; then
-          chmod +x gradlew
-          ./gradlew assembleDebug
-        elif [ -f "app/gradlew" ]; then
-          chmod +x app/gradlew
-          cd app && ./gradlew assembleDebug
-        else
-          GW=$(find . -name "gradlew" | head -n 1)
-          if [ -n "$GW" ]; then
-            DIR=$(dirname "$GW")
-            chmod +x "$GW"
-            cd "$DIR" && ./gradlew assembleDebug
-          else
-            echo "Gradle wrapper not found!"
-            exit 1
-          fi
-        fi
+        gradle wrapper --gradle-version 8.0
+
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Build Debug APK with Gradle
+      run: ./gradlew assembleDebug
 
     - name: Upload APK artifact
       uses: actions/upload-artifact@v4
