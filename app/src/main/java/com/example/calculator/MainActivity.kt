@@ -1,4 +1,4 @@
-﻿package com.example.calculator
+package com.example.calculator
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -11,6 +11,7 @@ import android.os.VibratorManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebChromeClient
+import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
