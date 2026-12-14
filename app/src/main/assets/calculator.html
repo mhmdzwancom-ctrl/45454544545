@@ -29,8 +29,7 @@
       width: 100%; max-width: 100%; height: 100vh; background: url('bg_image/bg.jpg') no-repeat center center; background-size: cover; border-radius: 0; padding: 20px;
       display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden;
       z-index: 1;
-      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-      transform-origin: center center;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .calculator::before {
       content: ''; position: absolute; top:0; left:0; width:100%; height:100%;
@@ -40,7 +39,13 @@
       position: relative; z-index: 1;
     }
     .calculator.scientific {
-      transform: rotate(90deg) scale(1.15);
+      position: fixed !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 100vh !important;
+      height: 100vw !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
     }
 
     .display-wrap {
@@ -52,7 +57,7 @@
     .top-actions {
       display: flex; justify-content: space-between; align-items: center; padding: 6px 4px 16px 4px; color: var(--muted); font-size: 20px;
     }
-    .top-actions span { cursor: pointer; padding: 4px 8px; border-radius: 8px; transition: background 0.2s; color: #fff; }
+    .top-actions span { cursor: pointer; padding: 4px 8px; border-radius: 8px; transition: background 0.2s; }
     .top-actions span#backspace { color: #000000 !important; }
     .top-actions span:active { background: rgba(255,255,255,0.1); }
     .top-actions span.active-mode { color: #ff9f0a; }
@@ -282,12 +287,10 @@
 
     function calculateLive() {
       try {
-        // Clean expression for evaluation
         let evalStr = expression
           .replace(/×/g, '*')
           .replace(/÷/g, '/');
         
-        // Don't calculate if ends with operator
         if (/[\+\-\*\/\.]$/.test(evalStr)) {
           return;
         }
@@ -314,7 +317,6 @@
     }
 
     function setOperator(op) {
-      // If last char is operator, replace it
       let lastChar = expression.slice(-1);
       if (['+', '-', '×', '÷'].includes(lastChar)) {
         expression = expression.slice(0, -1) + op;
@@ -339,7 +341,6 @@
 
         let finalRes = String(Math.round(res * 1e12) / 1e12);
         
-        // Add to history
         history.unshift({ expr: expression, res: finalRes });
         if (history.length > 10) history.pop();
         renderHistory();
@@ -450,8 +451,9 @@
           } catch(e) {}
         } else if (act === 'square') {
           try {
-            let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
-            let v = Function('"use strict"; return (' + evalStr + ')')();
+            let evalStr = expression.replace(/×/g, '*').replaceỆ('×', '*');
+            let evalStrClean = expression.replace(/×/g, '*').replace(/÷/g, '/');
+            let v = Function('"use strict"; return (' + evalStrClean + ')')();
             let res = v * v;
             expression = String(Math.round(res * 1e12) / 1e12);
             liveResult = '';
@@ -496,7 +498,7 @@
             liveResult = '';
             update();
           } catch(e) {}
-        } else if (cat = act === 'ln') {
+        } else if (act === 'ln') {
           try {
             let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
             let v = Function('"use strict"; return (' + evalStr + ')')();
@@ -508,15 +510,18 @@
         } else if (act === 'log') {
           try {
             let evalStr = expression.replace(/×/g, '*').replace(/÷/g, '/');
-            let v = Function('"use strict`" return (' + evalStr + ')')();
+            let v = Function('"use strict"; return (' + evalStr + ')')();
             let res = Math.log10(v);
             expression = String(Math.round(res * 1e12) / 1e12);
             liveResult = '';
             update();
           } catch(e) {}
+        } else if (act === 'pow') {
+          setOperator('**');
         } else if (act === 'deg') {
           isDeg = !isDeg;
           btn.textContent = isDeg ? 'Deg' : 'Rad';
+          btn.classList.toggle('active-mode', !isDeg);
         }
       });
     });
